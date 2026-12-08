@@ -4,7 +4,7 @@ public class Hello {
 	
 	public static void main(String[] args)
     {
-        System.out.println("Hello DevOps, TEST V6, If you're seeing this. it worked!");
+        System.out.println("Hello DevOps, TEST V7, If you're seeing this. it worked!");
     }
 
 }

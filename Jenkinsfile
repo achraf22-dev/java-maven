@@ -2,7 +2,7 @@ pipeline {
     agent any // Utilise le conteneur Jenkins actuel
 
     environment {
-        IMAGE_NAME = "alpha212/backend"
+        IMAGE_NAME = "achraf22dev/backend"
         IMAGE_TAG  = "${BRANCH_NAME}-${GIT_COMMIT}"
     }
 
@@ -16,10 +16,18 @@ pipeline {
         }
 
         stage('Build & Security Scan') {
+            // Maven n'est pas installé dans Jenkins : on utilise l'image my-maven-git
+            agent {
+                docker {
+                    image 'my-maven-git:latest'
+                    args '--entrypoint=""'
+                    reuseNode true
+                }
+            }
             steps {
                 dir('maven') {
                     echo "Building Maven project"
-                    sh 'mvn clean verify'
+                    sh 'mvn -B -ntp -Dmaven.repo.local="$WORKSPACE/.m2/repository" clean verify'
                 }
             }
         }
@@ -63,6 +71,7 @@ pipeline {
     post {
         always {
             echo "Cleaning workspace..."
+            sh 'docker logout || true'
             deleteDir()
         }
         success {

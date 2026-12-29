@@ -56,12 +56,12 @@ pipeline {
             steps {
                 script {
                     echo "Pushing Docker image $IMAGE_NAME:$IMAGE_TAG"
-                    sh "docker push $IMAGE_NAME:$IMAGE_TAG"
+                    retry(3) { sh "docker push $IMAGE_NAME:$IMAGE_TAG" }
 
                     // Tag latest uniquement pour main ou release
                     if (env.BRANCH_NAME == 'main' || env.BRANCH_NAME == 'release') {
                         sh "docker tag $IMAGE_NAME:$IMAGE_TAG $IMAGE_NAME:latest"
-                        sh "docker push $IMAGE_NAME:latest"
+                        retry(3) { sh "docker push $IMAGE_NAME:latest" }
                     }
                 }
             }
